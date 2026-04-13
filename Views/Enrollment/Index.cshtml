@@ -1,0 +1,109 @@
+@model List<act2mid.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "Enrollment Transactions";
+}
+
+<div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div>
+        <div class="page-title">Enrollment Transactions</div>
+        <div class="page-sub">All student enrollment records.</div>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Add Enrollment
+    </a>
+</div>
+
+<!-- ── Search & Filter ── -->
+<div class="card p-3 mb-4">
+    <form method="get" asp-action="Index" class="d-flex gap-2 flex-wrap align-items-center">
+        <input type="text" name="search" value="@ViewBag.Search"
+               class="form-control" placeholder="Search student name…"
+               style="max-width:240px;" />
+        <!-- BUG FIX: form-control → form-select -->
+        <select name="filterCourse" class="form-select" style="max-width:180px;">
+            <option value="">All Courses</option>
+            <option value="BSIT" selected="@(ViewBag.FilterCourse == "BSIT" ? "selected" : null)">BSIT</option>
+            <option value="BSCS" selected="@(ViewBag.FilterCourse == "BSCS" ? "selected" : null)">BSCS</option>
+            <option value="BSCE" selected="@(ViewBag.FilterCourse == "BSCE" ? "selected" : null)">BSCE</option>
+            <option value="BSBA" selected="@(ViewBag.FilterCourse == "BSBA" ? "selected" : null)">BSBA</option>
+            <option value="BSED" selected="@(ViewBag.FilterCourse == "BSED" ? "selected" : null)">BSED</option>
+        </select>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search me-1"></i>Search
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-x-lg me-1"></i>Clear
+        </a>
+        <span class="ms-auto text-muted" style="font-size:12.5px;">
+            @Model.Count result(s)
+        </span>
+    </form>
+</div>
+
+<!-- ── Table / Empty State ── -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info d-flex align-items-center gap-2" role="alert" style="font-size:13.5px;">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <div>
+            No enrollments found.
+            <a asp-action="Create" class="alert-link ms-1">Add the first enrollment →</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td class="text-muted">#@e.Id</td>
+                            <td style="font-weight:600;">@e.StudentName</td>
+                            <td><span class="badge bg-primary">@e.Course</span></td>
+                            <td style="color:#475569;">@e.Description</td>
+                            <td style="font-weight:600;color:#0f172a;">₱@e.Amount.ToString("N2")</td>
+                            <td style="color:#64748b;white-space:nowrap;">@e.Date.ToString("MMM dd, yyyy")</td>
+                            <td class="text-center">
+                                <!-- BUG FIX: Delete is now a POST form -->
+                                <form asp-action="Delete" asp-route-id="@e.Id" method="post"
+                                      onsubmit="return confirm('Delete this enrollment?');"
+                                      style="margin:0;display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-trash3 me-1"></i>Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr style="background:#f8fafc;">
+                        <td colspan="4" style="font-size:12px;color:#64748b;padding:10px 16px;">
+                            <strong>@Model.Count</strong> record(s) shown
+                        </td>
+                        <td style="font-size:13px;font-weight:700;color:#0f172a;padding:10px 16px;">
+                            ₱@Model.Sum(e => e.Amount).ToString("N2")
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

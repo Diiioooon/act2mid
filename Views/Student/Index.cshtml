@@ -1,0 +1,184 @@
+@model List<act2mid.Models.Student>
+
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div>
+        <div class="page-title">Students</div>
+        <div class="page-sub">Manage and track student records.</div>
+    </div>
+</div>
+
+<!-- ── Add Student Form ── -->
+<div class="card p-4 mb-4">
+    <h6 style="font-weight:700; color:#1e293b; margin-bottom:20px; font-size:14px;">
+        <i class="bi bi-person-plus me-2 text-primary"></i>Add New Student
+    </h6>
+
+    <!-- BUG FIX: Added @Html.AntiForgeryToken() — was missing, causing 400 errors on POST -->
+    <form asp-action="Index" method="post">
+        @Html.AntiForgeryToken()
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger alert-dismissible mb-3 py-2" style="font-size:13px;">
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <div class="row g-3">
+            <!-- BUG FIX: Removed Student ID field — Id is now auto-incremented by the DB -->
+            <div class="col-sm-12 col-md-6">
+                <label class="form-label">First Name</label>
+                <input type="text" name="FirstName" class="form-control" placeholder="Enter First Name" />
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <label class="form-label">Last Name</label>
+                <input type="text" name="LastName" class="form-control" placeholder="Enter Last Name" />
+            </div>
+            <div class="col-sm-12 col-md-4">
+                <label class="form-label">Course</label>
+                <select name="Course" class="form-select">
+                    <option value="">-- Select Course --</option>
+                    <option value="BSIT">BSIT</option>
+                    <option value="BSCS">BSCS</option>
+                    <option value="BSCE">BSCE</option>
+                    <option value="BSBA">BSBA</option>
+                    <option value="BSED">BSED</option>
+                </select>
+            </div>
+            <div class="col-sm-12 col-md-4">
+                <label class="form-label">Year Level</label>
+                <select name="Year" class="form-select">
+                    <option value="">-- Select Year --</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                </select>
+            </div>
+            <div class="col-sm-12 col-md-4">
+                <label class="form-label">Age</label>
+                <input type="number" name="Age" class="form-control" placeholder="Enter Age" min="1" max="100" />
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Add Student
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- ── Student List ── -->
+<div class="card p-3 mb-3">
+    <form method="get" asp-action="Index" class="row g-2 align-items-end">
+        <div class="col-sm-12 col-md-5">
+            <label class="form-label" style="font-size:12px;font-weight:600;color:#64748b;">Search</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm"
+                   placeholder="Search by first or last name..." />
+        </div>
+        <div class="col-sm-12 col-md-4">
+            <label class="form-label" style="font-size:12px;font-weight:600;color:#64748b;">Filter by Course</label>
+            <select name="filterCourse" class="form-select form-select-sm">
+                <option value="">-- All Courses --</option>
+                @foreach (var course in new[] { "BSIT", "BSCS", "BSCE", "BSBA", "BSED" })
+                {
+                    <option value="@course" selected="@(ViewBag.FilterCourse == course ? "selected" : null)">@course</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-search me-1"></i>Search
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h6 style="font-weight:700; color:#1e293b; font-size:14px; margin:0;">
+        <i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Student List
+        <span class="badge bg-primary ms-2" style="font-size:11px;">@Model.Count</span>
+    </h6>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info d-flex align-items-center gap-2" role="alert" style="font-size:13.5px;">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        @if (!string.IsNullOrEmpty(ViewBag.Search as string) || !string.IsNullOrEmpty(ViewBag.FilterCourse as string))
+        {
+            <span>No students matched your search. <a asp-action="Index">Clear filters</a> to see all students.</span>
+        }
+        else
+        {
+            <span>No students found. Use the form above to add a student.</span>
+        }
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var student in Model)
+        {
+            <div class="col-sm-12 col-md-6 col-lg-4">
+                <div class="card p-3 h-100">
+                    <!-- Avatar header -->
+                    <div style="background:linear-gradient(135deg,#0f172a,#1d4ed8);border-radius:10px;padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
+                        <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:18px;flex-shrink:0;">🎓</div>
+                        <div>
+                            <div style="color:#fff;font-weight:700;font-size:14px;">@student.FirstName @student.LastName</div>
+                            <div style="color:#93c5fd;font-size:12px;">@student.Course · @student.Year</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:13px;color:#64748b;margin-bottom:6px;">
+                        <i class="bi bi-hash me-1"></i><strong>ID:</strong> @student.Id
+                    </div>
+                    <div style="font-size:13px;color:#64748b;margin-bottom:6px;">
+                        <i class="bi bi-calendar3 me-1"></i><strong>Age:</strong> @student.Age
+                    </div>
+                    <div style="font-size:13px;color:#64748b;margin-bottom:14px;">
+                        <i class="bi bi-circle-fill me-1" style="font-size:8px;color:@(student.Age >= 18 ? "#22c55e" : "#f59e0b");"></i>
+                        <strong>Status:</strong>
+                        @if (student.Age >= 18)
+                        {
+                            <span class="badge bg-success ms-1">Adult</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark ms-1">Minor</span>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <a asp-action="Details" asp-route-id="@student.Id" class="btn btn-primary btn-sm">
+                            <i class="bi bi-eye me-1"></i>View
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-warning btn-sm">
+                            <i class="bi bi-pencil me-1"></i>Edit
+                        </a>
+                        <!-- BUG FIX: Delete is now a POST form instead of a GET link -->
+                        <form asp-action="Delete" asp-route-id="@student.Id" method="post"
+                              onsubmit="return confirm('Delete @student.FirstName @student.LastName?');"
+                              style="margin:0;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash3 me-1"></i>Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

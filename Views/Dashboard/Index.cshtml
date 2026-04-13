@@ -1,0 +1,145 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    string role = ViewBag.Role ?? "Guest";
+    bool isAdmin = role == "Admin";
+}
+
+<div class="page-header d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">
+            Welcome! Viewing as
+            <span class="badge @(isAdmin ? "bg-primary" : "bg-secondary")" style="font-size:11px;">
+                @role
+            </span>
+        </div>
+    </div>
+
+    <!-- Role Switcher -->
+    <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+        <label style="font-size:12px;font-weight:600;color:#64748b;white-space:nowrap;">Switch Role:</label>
+        <!-- BUG FIX: form-control → form-select -->
+        <select name="role" class="form-select form-select-sm" style="width:130px;" onchange="this.form.submit()">
+            <option value="Guest" selected="@(role == "Guest" ? "selected" : null)">👤 Guest</option>
+            <option value="Admin" selected="@(role == "Admin" ? "selected" : null)">🔑 Admin</option>
+        </select>
+    </form>
+</div>
+
+<!-- ── Stat Cards ── -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-12 col-md-4">
+        <div class="card p-4 d-flex flex-row align-items-center gap-3">
+            <div style="width:52px;height:52px;border-radius:14px;background:rgba(59,130,246,.1);display:grid;place-items:center;flex-shrink:0;">
+                <i class="bi bi-person-badge" style="font-size:24px;color:#3b82f6;"></i>
+            </div>
+            <div>
+                <div style="font-size:28px;font-weight:800;color:#0f172a;line-height:1;">@ViewBag.TotalStudents</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Total Students</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-4">
+        <div class="card p-4 d-flex flex-row align-items-center gap-3">
+            <div style="width:52px;height:52px;border-radius:14px;background:rgba(34,197,94,.1);display:grid;place-items:center;flex-shrink:0;">
+                <i class="bi bi-people" style="font-size:24px;color:#22c55e;"></i>
+            </div>
+            <div>
+                <div style="font-size:28px;font-weight:800;color:#0f172a;line-height:1;">@ViewBag.TotalUsers</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Registered Users</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-4">
+        <div class="card p-4 d-flex flex-row align-items-center gap-3">
+            <div style="width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,.1);display:grid;place-items:center;flex-shrink:0;">
+                <i class="bi bi-journal-text" style="font-size:24px;color:#f59e0b;"></i>
+            </div>
+            <div>
+                <div style="font-size:28px;font-weight:800;color:#0f172a;line-height:1;">@ViewBag.TotalEnrollments</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Total Enrollments</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Role-based Panel ── -->
+@if (isAdmin)
+{
+    <div class="card p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-shield-lock-fill text-primary fs-5"></i>
+            <h6 style="font-weight:700;color:#0f172a;margin:0;font-size:14px;">Admin Actions</h6>
+        </div>
+        <div class="row g-2">
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="Student" asp-action="Index"
+                   class="d-flex flex-column align-items-center gap-1 p-3 rounded-3 text-decoration-none"
+                   style="background:#f1f5f9;transition:background .15s;"
+                   onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <i class="bi bi-person-badge" style="font-size:22px;color:#3b82f6;"></i>
+                    <span style="font-size:12px;font-weight:600;color:#334155;">Manage Students</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="Enrollment" asp-action="Index"
+                   class="d-flex flex-column align-items-center gap-1 p-3 rounded-3 text-decoration-none"
+                   style="background:#f1f5f9;transition:background .15s;"
+                   onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <i class="bi bi-journal-text" style="font-size:22px;color:#f59e0b;"></i>
+                    <span style="font-size:12px;font-weight:600;color:#334155;">View Enrollments</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="Enrollment" asp-action="Create"
+                   class="d-flex flex-column align-items-center gap-1 p-3 rounded-3 text-decoration-none"
+                   style="background:#f1f5f9;transition:background .15s;"
+                   onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <i class="bi bi-plus-circle" style="font-size:22px;color:#22c55e;"></i>
+                    <span style="font-size:12px;font-weight:600;color:#334155;">Add Enrollment</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="Registration" asp-action="Index"
+                   class="d-flex flex-column align-items-center gap-1 p-3 rounded-3 text-decoration-none"
+                   style="background:#f1f5f9;transition:background .15s;"
+                   onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <i class="bi bi-people" style="font-size:22px;color:#8b5cf6;"></i>
+                    <span style="font-size:12px;font-weight:600;color:#334155;">Manage Users</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-3">
+                <a asp-controller="Registration" asp-action="Create"
+                   class="d-flex flex-column align-items-center gap-1 p-3 rounded-3 text-decoration-none"
+                   style="background:#f1f5f9;transition:background .15s;"
+                   onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
+                    <i class="bi bi-person-plus" style="font-size:22px;color:#ef4444;"></i>
+                    <span style="font-size:12px;font-weight:600;color:#334155;">Register User</span>
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card p-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-person-circle text-secondary fs-5"></i>
+            <h6 style="font-weight:700;color:#0f172a;margin:0;font-size:14px;">Guest Access</h6>
+        </div>
+        <p style="color:#64748b;font-size:13px;margin-bottom:16px;">
+            You have read-only access. Switch to <strong>Admin</strong> using the role selector above to manage records.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="Student" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-person-badge me-1"></i>View Students
+            </a>
+            <a asp-controller="Enrollment" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-journal-text me-1"></i>View Enrollments
+            </a>
+            <a asp-controller="Registration" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-people me-1"></i>View Users
+            </a>
+        </div>
+    </div>
+}

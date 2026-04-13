@@ -1,0 +1,94 @@
+@model act2mid.Models.UserRegistration
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="page-header">
+    <div class="page-title">Edit User</div>
+    <div class="page-sub">Update account information for <strong>@Model.Name</strong>.</div>
+</div>
+
+<div class="row">
+    <div class="col-sm-12 col-md-8 col-lg-6">
+        <div class="card p-4">
+            <!-- BUG FIX: Added @Html.AntiForgeryToken() -->
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" />
+                    <span asp-validation-for="Email" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Age" class="form-label"></label>
+                    <input asp-for="Age" class="form-control" type="number" min="18" max="60" />
+                    <span asp-validation-for="Age" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="Password" class="form-control" type="password"
+                               id="pwdInput" style="border-radius:9px 0 0 9px;" />
+                        <button type="button" class="btn btn-secondary"
+                                style="border-radius:0 9px 9px 0;padding:0 14px;"
+                                onclick="togglePwd('pwdInput','eyeIcon1')">
+                            <i class="bi bi-eye" id="eyeIcon1"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <div class="input-group">
+                        <input asp-for="ConfirmPassword" class="form-control" type="password"
+                               id="pwdInput2" style="border-radius:9px 0 0 9px;" />
+                        <button type="button" class="btn btn-secondary"
+                                style="border-radius:0 9px 9px 0;padding:0 14px;"
+                                onclick="togglePwd('pwdInput2','eyeIcon2')">
+                            <i class="bi bi-eye" id="eyeIcon2"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-floppy me-1"></i>Update
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-x-lg me-1"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function togglePwd(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon  = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+}

@@ -1,0 +1,70 @@
+@model act2mid.Models.Enrollment
+
+@{
+    ViewData["Title"] = "Add Enrollment";
+}
+
+<div class="page-header">
+    <div class="page-title">Add Enrollment</div>
+    <div class="page-sub">Fill in the form to record a new enrollment transaction.</div>
+</div>
+
+<div class="row">
+    <div class="col-sm-12 col-md-8 col-lg-6">
+        <div class="card p-4">
+            <!-- BUG FIX: Added @Html.AntiForgeryToken() -->
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="StudentName" class="form-label"></label>
+                    <input asp-for="StudentName" class="form-control" placeholder="Enter student full name" />
+                    <span asp-validation-for="StudentName" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Course" class="form-label"></label>
+                    <!-- BUG FIX: form-control → form-select -->
+                    <select asp-for="Course" class="form-select">
+                        <option value="">-- Select Course --</option>
+                        <option value="BSIT">BSIT</option>
+                        <option value="BSCS">BSCS</option>
+                        <option value="BSCE">BSCE</option>
+                        <option value="BSBA">BSBA</option>
+                        <option value="BSED">BSED</option>
+                    </select>
+                    <span asp-validation-for="Course" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <input asp-for="Description" class="form-control" placeholder="e.g. First Semester Enrollment" />
+                    <span asp-validation-for="Description" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Amount" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="font-size:13px;border-radius:9px 0 0 9px;border:1.5px solid #e2e8f0;border-right:none;background:#f8fafc;color:#64748b;">₱</span>
+                        <input asp-for="Amount" class="form-control" type="number" step="0.01" min="0" placeholder="0.00"
+                               style="border-radius:0 9px 9px 0;" />
+                    </div>
+                    <span asp-validation-for="Amount" class="text-danger" style="font-size:12px;"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-floppy me-1"></i>Save Enrollment
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-x-lg me-1"></i>Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
